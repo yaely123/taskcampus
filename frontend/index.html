@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus de Tareas</title>
+  <meta name="description" content="Plataforma para el seguimiento y control de las actividades o tareas pendientes de los estudiantes." />
+  <link rel="stylesheet" href="src/styles/main.css" />
+</head>
+
+<body class="app-shell">
+  <div class="app-container">
+    <header class="site-header">
+      <div class="header-inner">
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-indigo-600 font-bold">Portal de Organización y Apoyo Académico</p>
+          <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Mi Agenda de Tareas</h1>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Planifica tu semestre con tranquilidad, filtra tus pendientes al instante y mantén al día tus actividades con almacenamiento seguro en PostgreSQL.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <div class="page-grid mb-8">
+        <aside class="aside-panel">
+          <div class="card panel">
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Buscar y Filtrar</h2>
+            <p class="text-xs text-slate-500 mb-4">Encuentra tus pendientes rápidamente por materia, prioridad o estado.</p>
+            <div class="space-y-4" id="filters-container"></div>
+          </div>
+        </aside>
+
+        <div class="card panel">
+          <h2 class="text-xl font-bold text-slate-900 tracking-tight">Resumen Estadístico</h2>
+          <p class="text-xs text-slate-500 mb-4">Vista general del estado de tus asignaciones del ciclo actual.</p>
+          <div class="grid gap-4 sm:grid-cols-2" id="summary-container"></div>
+        </div>
+      </div>
+
+      <article class="card panel mb-8">
+        <div class="panel-heading">
+          <h2 class="text-xl font-bold text-slate-900 tracking-tight">Formulario de Registro</h2>
+          <p class="mt-1 text-xs text-slate-500">Añade una nueva asignación o actualiza los datos de la tarea seleccionada.</p>
+        </div>
+        <form id="task-form" class="task-form space-y-4">
+          <input type="hidden" id="task-id" />
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="form-titulo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Nombre de la Tarea</label>
+              <input id="form-titulo" name="form-titulo" type="text" class="form-input" placeholder="Ej. Taller de Windows Server" required />
+            </div>
+            <div class="form-control">
+              <label for="form-asignatura" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Materia</label>
+              <input id="form-asignatura" name="form-asignatura" type="text" class="form-input" placeholder="Ej. Programación Móvil" required />
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="form-fecha-entrega" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Fecha de Entrega</label>
+              <input id="form-fecha-entrega" name="form-fecha-entrega" type="date" class="form-input" required />
+            </div>
+            <div class="form-control">
+              <label for="form-prioridad" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Nivel de Prioridad</label>
+              <select id="form-prioridad" name="form-prioridad" class="form-select" required>
+                <option value="">Seleccionar nivel</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="form-control">
+              <label for="form-estado" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Estado de la Tarea</label>
+              <select id="form-estado" name="form-estado" class="form-select" required>
+                <option value="">Seleccionar estado</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en proceso">En proceso</option>
+                <option value="finalizada">Finalizada</option>
+              </select>
+            </div>
+            <div class="form-control">
+              <label for="form-activo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Disponibilidad</label>
+              <select id="form-activo" name="form-activo" class="form-select" required>
+                <option value="true">Habilitado</option>
+                <option value="false">Archivado</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="form-descripcion" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Descripción o Detalles</label>
+            <textarea id="form-descripcion" name="form-descripcion" rows="3" class="form-textarea" placeholder="Escribe aquí las indicaciones brindadas por el docente..." required></textarea>
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
+            <p id="form-status" class="text-sm font-medium"></p>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <button type="submit" class="button button-primary">Guardar Registro</button>
+              <button id="reset-button" type="button" class="button button-secondary">Limpiar</button>
+            </div>
+          </div>
+        </form>
+      </article>
+
+      <section class="card panel">
+        <div class="section-header">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Listado General de Tareas</h2>
+            <p class="mt-1 text-sm text-slate-500">Visualiza, edita o elimina las asignaciones registradas en tu base de datos.</p>
+          </div>
+          <p id="task-count" class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-4 py-1.5 rounded-full"></p>
+        </div>
+        <div id="task-list" class="mt-6 grid gap-4"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="src/main.ts"></script>
+</body>
+
+</html>
